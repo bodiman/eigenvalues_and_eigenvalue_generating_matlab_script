@@ -1,0 +1,55 @@
+
+% Variations of this code were used to generate plots for the different matrices
+
+% Parameters
+% [q, r] = qr(randn(4, 4))
+
+a = [
+    1 0 0 0 0 0
+    0 2 1 0 0 0
+    0 0 2 0 0 0
+    0 0 0 3 1e2 1e4
+    0 0 0 0 3 1e2
+    0 0 0 0 0 3
+]
+err = 1e-2
+m = 20
+
+% Derrived Matrices
+perturbation_matrix_seed = rand(6)
+n1 = norm(perturbation_matrix_seed)
+perturbation_matrix = err * perturbation_matrix_seed / n1
+perturbed_matrix = a + perturbation_matrix
+
+complex_perturbation_matrix_seed = rand(6) + 1i * rand(6)
+n2  = norm(complex_perturbation_matrix_seed)
+complex_perturbation_matrix = err * complex_perturbation_matrix_seed / n2
+complex_perturbed_matrix = a + complex_perturbation_matrix
+
+% Get the eigenvalues
+[V, D] = eig(a)
+[V_p, D_p] = eig(perturbed_matrix) 
+[V_c, D_c] = eig(complex_perturbed_matrix)
+
+l1 = diag(D); % Extract eigenvalues from the diagonal matrix D
+l2 = diag(D_p)
+l3 = diag(D_c)
+
+% Plot the unperturbed eigenvalues on the plane
+figure;
+plot(real(l1), imag(l1), 'o', 'MarkerSize', 5, 'LineWidth', 2)
+hold on
+plot(real(l2), imag(l2), 'x', 'MarkerSize', 5, 'LineWidth', 2)
+hold on
+plot(real(l3), imag(l3), '.', 'MarkerSize', 10, 'LineWidth', 2)
+hold on
+grid on
+axis equal 
+
+% L1 = max(abs([real(l1); imag(l1)]));  % padding
+% L2 = max(abs([real(l2); imag(l2)]));  % padding
+% L3 = max(abs([real(l3); imag(l3)]));  % padding
+% L12 = max(L1, L2)
+% L = max(L12, L3)
+% axis([-L L -L L]); % symmetric limits
+

@@ -1,0 +1,74 @@
+% Parameters
+a = diag(ones(4, 1), 1);
+err_values = [1e-12 1e-10 1e-8];
+m = 20;   % number of perturbations per error value
+
+% Total rows estimated:
+% (#err values) * m trials * 5 eigenvalues * 2 perturbation types
+rows = length(err_values) * m * 10;
+
+T = table('Size',[rows 6], ...
+          'VariableTypes', ["double","double","double","double","double","string"], ...
+          'VariableNames', ["err","trial","eigen_index","real_part","imag_part","perturb_type"]);
+
+row = 1;
+
+for e = 1:length(err_values)
+    err = err_values(e);
+
+    for k = 1:m
+
+        %% ===== REAL PERTURBATION =====
+        perturb_seed = rand(5);
+        n1 = norm(perturb_seed);
+        P = err * perturb_seed / n1;
+        A_p = a + P;
+
+        % Compute eigenvalues + left/right eigenvectors
+        [V, D] = eig(A_p);
+        [W, ~] = eig(A_p.');  
+        W = conj(W);
+
+        lambda = diag(D);
+
+        for j = 1:5
+            v = V(:, j);
+            w = W(:, j);
+
+            % Demmel's condition number
+            kappa = 1 / abs(w' * v);
+
+            T(row,:) = {err, k, j, real(lambda(j)), imag(lambda(j)), "real"};
+            row = row + 1;
+        end
+
+
+        %% ===== COMPLEX PERTURBATION =====
+        perturb_seed_c = rand(5) + 1i*rand(5);
+        n2 = norm(perturb_seed_c);
+        P_c = err * perturb_seed_c / n2;
+        A_pc = a + P_c;
+
+        [V_c, D_c] = eig(A_pc);
+        [W_c, ~] = eig(A_pc.');  
+        W_c = conj(W_c);
+
+        lambda_c = diag(D_c);
+
+        for j = 1:5
+            v = V_c(:, j);
+            w = W_c(:, j);
+            kappa = 1 / abs(w' * v);
+
+            T(row,:) = {err, k, j, real(lambda_c(j)), imag(lambda_c(j)), "complex"};
+            row = row + 1;
+        end
+
+    end
+end
+
+% Trim table to actual size
+T = T(1:row-1, :);
+
+% Save to CSV
+writetable(T, "eigentalbe_2.csv");
